@@ -6,6 +6,15 @@
 </p>
 
 <p align="center">
+  <a href="http://arxiv.org/abs/2611.36692"><img src="https://img.shields.io/badge/arXiv-2611.36692-b31b1b.svg" alt="arXiv"></a>
+</p>
+
+<p align="center">
+  Pratik Nag, Matthias Katzfuss<br>
+  📄 <a href="http://arxiv.org/abs/2611.36692">arXiv:2611.36692</a>
+</p>
+
+<p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white">
   <img alt="Numba" src="https://img.shields.io/badge/Numba-CPU-00A3E0">
   <img alt="R" src="https://img.shields.io/badge/R-GPvecchia-276DC3?logo=r&logoColor=white">
