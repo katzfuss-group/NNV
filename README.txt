@@ -11,8 +11,8 @@ The code produces every numerical result, table and figure of the article:
 
 Three shell scripts do all the work:
   setup.sh             installs the Python and R packages
-  run_simulations.sh   Figures 1-6 and S1-S6 (simulated data)
-  run_application.sh   Table 1, Figures 7-8 and S7-S8 (MIRS data)
+  run_simulations.sh   Figures 1-6, S1-S6 and Table S1 (simulated data)
+  run_application.sh   Table 1, Figures 7-8 and S7-S9 (MIRS data)
 
 
 1. Requirements
@@ -66,7 +66,7 @@ Options (environment variables, for both scripts):
   FORCE=1       regenerate the data and rerun every stage
   PYTHON=...    Python interpreter (default env/bin/python)
   SKIP_EXACT=1  (run_application.sh only) skip the exact Kalman filter, which needs about
-                60 GB of RAM. Figures 8 and S7 are still drawn; Table 1 and Figures 7 and S8
+                60 GB of RAM. Figures 8, S7 and S9 are still drawn; Table 1 and Figures 7 and S8
                 need the exact filter.
   FILTER_MODELS (run_simulations.sh only) data models of the large-n filtering run
                 (default gaussian,poisson,gamma)
@@ -109,7 +109,9 @@ floating-point sums can change scores in the last digits.
   3. HV and low-rank (LR) orderings and conditioning sets from GPvecchia
      (src/R/export_patterns_sweep.R); exact posterior and Kalman filter, NNV, its stages, HV
      and LR at five matched sparsity levels on all 10 data sets (src/python/sim_sparsity.py);
-     Figures 4, 5, S2, S3 and S5 (src/python/plot_sparsity.py).
+     Figures 4, 5, S2, S3 and S5 (src/python/plot_sparsity.py). NNV and NNV + IC0 with
+     Stage 2 on S_rho and on the pattern of U U^T, on the same data sets and levels; Table S1
+     (src/python/sim_stage2_pattern.py).
   4. Exact and HV posterior means in GPvecchia (src/R/export_spatial_fields.R) and NNV
      posterior means for one logistic and one Poisson data set; Figures 1 and S1
      (src/python/plot_spatial_maps.py).
@@ -128,9 +130,11 @@ floating-point sums can change scores in the last digits.
   3. NNV, HV and LR filters at about 300 nonzeros per row, with held-out scores and filtering
      means and standard deviations (src/python/mirs_validate7.py). Unlike the simulations,
      Stage 2 of NNV uses the larger pattern of U U^T instead of S_rho.
-  4. Exact Kalman filter with dense matrices (src/python/mirs_exact_full.py).
-  5. Table 1, Figures 7 and S8 (src/python/mirs_exact_plot.py); Figures 8 and S7
-     (src/python/mirs_maps.py).
+  4. Stage-3 row residuals 1 - V_ii L_ii of the NNV filter of step 3
+     (src/python/mirs_stage3_residuals.py --mode=run).
+  5. Exact Kalman filter with dense matrices (src/python/mirs_exact_full.py).
+  6. Table 1, Figures 7 and S8 (src/python/mirs_exact_plot.py); Figures 8 and S7
+     (src/python/mirs_maps.py); Figure S9 (src/python/mirs_stage3_residuals.py --mode=plot).
 
 The model parameters and sparsity settings of Section 4 are set at the top of
 run_application.sh.
@@ -152,6 +156,7 @@ All figures are written to figures/.
   Figure 7    figures/application-exact.pdf                mirs_exact_plot.py
   Figure 8    figures/application-maps.pdf                 mirs_maps.py
   Figure S1   figures/spatial-maps-poisson.pdf             plot_spatial_maps.py
+  Table S1    results_sparsity/table_stage2_pattern.tex    sim_stage2_pattern.py
   Figure S2   figures/sparsity-spatial-rmspe.pdf           plot_sparsity.py
   Figure S3   figures/sparsity-filter-time-rmspe.pdf       plot_sparsity.py
   Figure S4   figures/large-n-spatial80-rmspe.pdf          plot_large_n80.py
@@ -159,13 +164,16 @@ All figures are written to figures/.
   Figure S6   figures/large-n-filter80.pdf                 plot_large_n80.py
   Figure S7   figures/application-lowrank.pdf              mirs_maps.py
   Figure S8   figures/application-exact-rmsd.pdf           mirs_exact_plot.py
+  Figure S9   figures/application-residuals.pdf            mirs_stage3_residuals.py
 
 Numerical results behind the figures and tables:
   results_sparsity/spatial.csv, filter.csv            n = 1,600 study (Figures 4, 5, S2, S3, S5)
+  results_sparsity/spatial_stage2_pattern.csv         Stage-2 patterns (Table S1)
   large_n/spatial80_side*.csv, filter80_side300.csv,
     gpvecchia80_side*.csv                             large-n study (Figures 6, S4, S6)
   application_mirs/results/                           application scores, filtering fields,
                                                       differences from the exact filter
+  application_mirs/residuals/                         Stage-3 row residuals (Figure S9)
 
 
 8. Folder layout

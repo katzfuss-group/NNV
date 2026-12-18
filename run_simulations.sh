@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Methodology figures and simulation study: Figures 2-6 of the manuscript and Figures S1-S6 of
-# the supplement. Generates the data, runs NNV, HV, low-rank (LR) and the exact posterior or
+# Methodology figures and simulation study: Figures 2-6 of the manuscript and Figures S1-S6 and
+# Table S1 of the supplement. Generates the data, runs NNV, HV, low-rank (LR) and the exact posterior or
 # Kalman filter, and writes every figure. Run from the repository root:
 #
 #   setsid nohup bash run_simulations.sh > logs/run_simulations.log 2>&1 < /dev/null &
@@ -22,7 +22,8 @@
 # Outputs (see README.md for the full list):
 #   figures/      every figure of Sections 2-3 and S6
 #   simulation_<model>/, filtering_<model>/   simulated data at n = 1,600 (10 data sets)
-#   results_sparsity/   n = 1,600 results on 10 data sets (spatial.csv, filter.csv)
+#   results_sparsity/   n = 1,600 results on 10 data sets (spatial.csv, filter.csv,
+#                       spatial_stage2_pattern.csv, table_stage2_pattern.tex)
 #   large_n/            large-n results (spatial80_side*.csv, filter80_side300.csv,
 #                       gpvecchia80_side*.csv) on 10 data sets, patterns and data
 # Per-stage logs are written to logs/.
@@ -94,6 +95,13 @@ for STUDY in spatial filter; do
 done
 step "Figures 4-5, S2-S3, S5"
 run logs/plot_sparsity.log $P $PY/plot_sparsity.py
+# Table S1: Stage 2 on S_rho and on the pattern of U U^T, same data sets and levels
+if todo results_sparsity/spatial_stage2_pattern.csv; then
+  step "n = 1,600: Stage-2 pattern (S_rho and U U^T)"
+  run logs/stage2_pattern.log $P $PY/sim_stage2_pattern.py --levels=2,3,4,5,6 --n-datasets=10
+fi
+step "Table S1"
+run logs/table_stage2_pattern.log $P $PY/sim_stage2_pattern.py --table-only
 
 # ---------------------------------------------------------------------------
 # 4. Boundary effects: exact, HV and NNV posterior means for one data set (Figures 1, S1)

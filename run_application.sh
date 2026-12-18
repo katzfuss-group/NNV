@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Application to the MIRS total precipitable water (TPW) data: Section 4 of the manuscript
-# (Table 1, Figures 7-8) and Section S7 of the supplement (Figures S7-S8). Runs NNV, HV,
+# (Table 1, Figures 7-8) and Section S7 of the supplement (Figures S7-S9). Runs NNV, HV,
 # low-rank (LR) and the exact Kalman filter on the 247 x 247 grid and writes the table and
 # figures. Run from the repository root:
 #
@@ -29,7 +29,8 @@
 # Outputs:
 #   application_mirs/            prepared data (data.npz, grid.csv) and HV/LR patterns
 #   application_mirs/results/    scores and filtering fields of every method, table_exact.tex
-#   figures/application-*.pdf    Figures 7, 8, S7, S8
+#   application_mirs/residuals/  Stage-3 row residuals of NNV (Figure S9)
+#   figures/application-*.pdf    Figures 7, 8, S7, S8, S9
 # Per-stage logs are written to logs/.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -85,6 +86,13 @@ for METHOD in NNV HV LR; do
   fi
 done
 
+# Stage-3 row residuals 1 - V_ii L_ii of NNV (Stage 2 on the pattern of U U^T), Figure S9
+if todo $APP/residuals/residual_maps_UUT.npz; then
+  step "NNV Stage-3 row residuals"
+  run logs/app_residuals.log $P $PY/mirs_stage3_residuals.py --mode=run --rho=$RHO \
+    --patterns=UUT --data-dir=$APP
+fi
+
 # 4. Exact Kalman filter (dense, about 60 GB of RAM)
 if [[ "$SKIP_EXACT" != "1" ]] && todo $OUT/fields_random_exact.npz; then
   step "exact Kalman filter"
@@ -94,6 +102,8 @@ fi
 # 5. Table and figures
 step "Figures 8 and S7"
 run logs/app_maps.log $P $PY/mirs_maps.py
+step "Figure S9"
+run logs/app_residuals_plot.log $P $PY/mirs_stage3_residuals.py --mode=plot --data-dir=$APP
 if [[ -e $OUT/fields_random_exact.npz || "$DRY_RUN" == "1" ]]; then
   step "Table 1, Figures 7 and S8"
   run logs/app_exact_plot.log $P $PY/mirs_exact_plot.py

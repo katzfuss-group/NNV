@@ -138,8 +138,8 @@ setsid nohup bash run_application.sh > logs/run_application.log 2>&1 < /dev/null
 
 | Script | What it does | Runtime |
 |---|---|:---:|
-| [`run_simulations.sh`](run_simulations.sh) | Figures 2–3, simulation study: data, exact posterior and Kalman filter, NNV, HV and low-rank, GPvecchia timings, figures | ≈ 6 h |
-| [`run_application.sh`](run_application.sh) | MIRS application: data, GPvecchia patterns, NNV, HV and low-rank filters, exact Kalman filter, table and figures | ≈ 1.5 h |
+| [`run_simulations.sh`](run_simulations.sh) | Figures 2–3, simulation study: data, exact posterior and Kalman filter, NNV, HV and low-rank, GPvecchia timings, figures, Table S1 | ≈ 6 h |
+| [`run_application.sh`](run_application.sh) | MIRS application: data, GPvecchia patterns, NNV, HV and low-rank filters, NNV Stage-3 residuals, exact Kalman filter, table and figures | ≈ 1.5 h |
 
 All figures are written to `figures/`.
 
@@ -149,8 +149,8 @@ All figures are written to `figures/`.
 >   outputs exist are skipped. Figures are always redrawn.
 > - **`FORCE=1`** regenerates the data and reruns every stage.
 > - **`DRY_RUN=1`** prints every command without running it.
-> - **`SKIP_EXACT=1`** (application) skips the exact Kalman filter. Figures 8 and S7 are still
->   drawn, but Table 1 and Figures 7 and S8 need the exact filter.
+> - **`SKIP_EXACT=1`** (application) skips the exact Kalman filter. Figures 8, S7 and S9 are
+>   still drawn, but Table 1 and Figures 7 and S8 need the exact filter.
 
 > [!IMPORTANT]
 > Computation times are part of the results (Figures 6, 7, S6, Table 1). Run the two scripts
@@ -177,7 +177,9 @@ time, the simulations are run on 10 data sets per data model; the conclusions st
 3. **Matched sparsity levels** (about 40, 60, 80, 100 and 120 nonzeros per row):
    GPvecchia patterns (`export_patterns_sweep.R`), then the exact posterior and Kalman filter,
    NNV, NNV + IC0, Stage 1 only, HV and LR on all 10 data sets (`sim_sparsity.py`).
-   Figures 4–5, S2–S3, S5 (`plot_sparsity.py`).
+   Figures 4–5, S2–S3, S5 (`plot_sparsity.py`). NNV and NNV + IC0 with Stage 2 on
+   $\mathbf{S}_\rho$ and on the pattern of $\mathbf{U}\mathbf{U}^\top$, on the same data sets
+   and levels: Table S1 (`sim_stage2_pattern.py`).
 4. **Boundary maps.** Exact and HV posterior means in GPvecchia (`export_spatial_fields.R`) and
    NNV (`plot_spatial_maps.py`) for one logistic and one Poisson data set. Figures 1 and S1.
 5. **Large n** at about 80 nonzeros per row:
@@ -204,10 +206,12 @@ time, the simulations are run on 10 data sets per data model; the conclusions st
    variances 54 and 10 and range 0.2, noise variance
    0.0697, diffusion 4.37 × 10⁻⁸, advection 1.60 × 10⁻⁴. Writes the held-out scores and the
    filtering means and standard deviations.
-4. **Exact Kalman filter** with dense matrices, updated in place (`mirs_exact_full.py`,
+4. **Stage-3 row residuals** $1 - V_{ii}\widehat L_{ii}$ of the NNV filter of step 3
+   (`mirs_stage3_residuals.py --mode=run`).
+5. **Exact Kalman filter** with dense matrices, updated in place (`mirs_exact_full.py`,
    ≈ 40 min, ≈ 60 GB of RAM).
-5. **Table and figures.** Table 1 and Figures 7 and S8 (`mirs_exact_plot.py`), Figures 8 and S7
-   (`mirs_maps.py`).
+6. **Table and figures.** Table 1 and Figures 7 and S8 (`mirs_exact_plot.py`), Figures 8 and S7
+   (`mirs_maps.py`), Figure S9 (`mirs_stage3_residuals.py --mode=plot`).
 
 </details>
 
@@ -240,6 +244,7 @@ All paths are written by the run scripts.
 | Item | Content | Output file |
 |---|---|---|
 | Figure S1 | boundary effects, Poisson data | `figures/spatial-maps-poisson.pdf` |
+| Table S1 | Stage 2 on $\mathbf{S}_\rho$ and on the pattern of $\mathbf{U}\mathbf{U}^\top$ | `results_sparsity/table_stage2_pattern.tex` (data: `results_sparsity/spatial_stage2_pattern.csv`) |
 | Figure S2 | spatial-only RRMSPE against sparsity | `figures/sparsity-spatial-rmspe.pdf` |
 | Figure S3 | filtering RRMSPE over time | `figures/sparsity-filter-time-rmspe.pdf` |
 | Figure S4 | large n, spatial-only RMSPE | `figures/large-n-spatial80-rmspe.pdf` |
@@ -247,6 +252,7 @@ All paths are written by the run scripts.
 | Figure S6 | filtering with n = 90,000 | `figures/large-n-filter80.pdf` |
 | Figure S7 | application maps, low-rank | `figures/application-lowrank.pdf` |
 | Figure S8 | application, differences from the exact filter | `figures/application-exact-rmsd.pdf` (data: `application_mirs/results/exact_rmsd.csv`) |
+| Figure S9 | application, Stage-3 row residuals of NNV | `figures/application-residuals.pdf` (data: `application_mirs/residuals/stage3_residuals_UUT.csv`, `residual_maps_UUT.npz`) |
 
 </details>
 
@@ -272,6 +278,7 @@ All paths are written by the run scripts.
 | `mirs_sparse.py` | Stage 1 (prior and forecast), sparse approximate inverse, evolution matrix |
 | `sparse_functions.py` | maximin ordering, patterns and PyTorch reference implementation (Figures 1, 3, S1) |
 | `sim_sparsity.py` | n = 1,600 study at matched sparsity levels, with the exact posterior and Kalman filter |
+| `sim_stage2_pattern.py` | n = 1,600 spatial-only study with Stage 2 on $\mathbf{S}_\rho$ and on the pattern of $\mathbf{U}\mathbf{U}^\top$ (Table S1) |
 | `large_n_spatial.py`, `large_n_filter.py` | large-n spatial-only and filtering runs |
 | `plot_sparsity.py`, `plot_large_n80.py`, `plot_spatial_maps.py`, `plot_results.py` | simulation figures |
 | `basis_functions_comparison.py`, `basis_functions.py` | Figure 3 |
@@ -279,6 +286,7 @@ All paths are written by the run scripts.
 | `mirs_estimate7.py` | application model: Matérn on the grid, evolution, NNV likelihood (also used for parameter estimation) |
 | `mirs_validate7.py` | NNV, HV and LR filters for the application, held-out scores, filtering fields |
 | `mirs_exact_full.py` | exact Kalman filter on the full grid |
+| `mirs_stage3_residuals.py` | Stage-3 row residuals of the NNV filter in the application (Figure S9) |
 | `mirs_exact_plot.py`, `mirs_maps.py`, `mirs_app_plot.py`, `mirs_plot.py`, `mirs_filter.py` | application table and figures, scoring rules |
 
 </details>
