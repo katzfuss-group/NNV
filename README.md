@@ -1,8 +1,7 @@
 <h1 align="center">Nearest-Neighbor Vecchia Filter (NNV)</h1>
 
 <p align="center">
-  <em>Reproducible code for “Nearest-Neighbor Sparse Cholesky Decomposition with Applications to
-  High-Dimensional Spatio-Temporal Filtering”</em>
+  <em>Reproducible code for “From Sparse Precision to Sparse Covariance Factors: Nearest-Neighbor Vecchia for High-Dimensional Spatio-Temporal Filtering”</em>
 </p>
 
 <p align="center">
