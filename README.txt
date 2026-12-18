@@ -1,8 +1,9 @@
 Nearest-Neighbor Vecchia Filter (NNV)
 =====================================
 
-Code to reproduce the results of "Nearest-Neighbor Sparse Cholesky Decomposition with
-Applications to High-Dimensional Spatio-Temporal Filtering" and its Supplementary Material.
+Code to reproduce the results of "From Sparse Precision to Sparse Covariance Factors:
+Nearest-Neighbor Vecchia for High-Dimensional Spatio-Temporal Filtering" and its
+Supplementary Material.
 
 The code produces every numerical result, table and figure of the article:
   - the methodology figures of Section 2 (Figures 2 and 3),
@@ -99,8 +100,7 @@ floating-point sums can change scores in the last digits.
 5. What run_simulations.sh does
 -------------------------------
 
-  To save time, the simulations are run on 10 data sets per data model; the conclusions stay
-  the same. Stage 2 of NNV uses the same sparsity pattern S_rho as Stage 1.
+  Stage 2 of NNV uses the same sparsity pattern S_rho as Stage 1.
 
   1. Figure 2 (src/R/patterns.R) and Figure 3 (src/python/basis_functions_comparison.py).
   2. Simulated data at n = 1,600 (40 x 40 grid), 10 data sets per data model (Gaussian,

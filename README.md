@@ -164,8 +164,7 @@ All simulations use an exponential covariance with range 0.15 on regular grids o
 four data models: Gaussian, Bernoulli–logistic, Poisson and gamma. NNV, HV and low-rank (LR) run
 in the same Numba code; HV and LR take their orderings and conditioning sets from GPvecchia.
 The methods are matched on the average number of nonzeros per row of the posterior covariance
-factor. Stage 2 of NNV uses the same sparsity pattern $\mathbf{S}_\rho$ as Stage 1. To save
-time, the simulations are run on 10 data sets per data model; the conclusions stay the same.
+factor. Stage 2 of NNV uses the same sparsity pattern $\mathbf{S}_\rho$ as Stage 1.
 
 1. **Methodology figures.** Figure 2 (`patterns.R`) and Figure 3
    (`basis_functions_comparison.py`, Matérn smoothness 1.5).
